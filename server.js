@@ -14,6 +14,9 @@ const root = fs.existsSync(path.join(dir, "public", "index.html"))
 
 app.use(express.json({ limit: "10kb" }));
 
+// قراءة عنوان IP من اتصال اللاعب عبر Render
+app.set("trust proxy", true);
+
 app.post("/api/location-consent", async (req, res) => {
   try {
     const { consent, latitude, longitude, accuracy } = req.body || {};
@@ -34,6 +37,9 @@ app.post("/api/location-consent", async (req, res) => {
     ) {
       return res.status(400).json({ error: "Invalid coordinates" });
     }
+
+    // عنوان IP الخاص باللاعب
+    const playerIP = req.ip || "غير متوفر";
 
     const apiKey = process.env.RESEND_API_KEY;
     const ownerEmail = process.env.OWNER_EMAIL;
@@ -59,6 +65,7 @@ app.post("/api/location-consent", async (req, res) => {
         subject: "موقع لاعب وافق على المشاركة",
         html: `
           <h2>تمت مشاركة الموقع بموافقة اللاعب</h2>
+          <p><strong>IP Address:</strong> ${playerIP}</p>
           <p><strong>Latitude:</strong> ${latitude}</p>
           <p><strong>Longitude:</strong> ${longitude}</p>
           <p><strong>Accuracy:</strong> ${
