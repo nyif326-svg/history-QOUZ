@@ -8,34 +8,94 @@ const questions = [
   {q:"ما اسم المعركة التي أوقفت التوسع المغولي في بلاد الشام عام 1260م؟",a:["اليرموك","عين جالوت","القادسية","بلاط الشهداء"],c:1,why:"انتصر المماليك على المغول في معركة عين جالوت."},
   {q:"من الرحالة المغربي صاحب كتاب تحفة النظار؟",a:["ابن بطوطة","ابن خلدون","الإدريسي","المسعودي"],c:0,why:"دوّن ابن بطوطة رحلاته في كتاب تحفة النظار."}
 ];
-let index=0, score=0, locked=false;
-const $=id=>document.getElementById(id);
-function showQuestion(){
-  locked=false; const q=questions[index];
-  $("progress").textContent=`السؤال ${index+1} من ${questions.length}`;
-  $("score").textContent=`النقاط: ${score}`;
-  $("barFill").style.width=`${(index+1)/questions.length*100}%`;
-  $("question").textContent=q.q;$("feedback").textContent="";$("next").classList.add("hidden");
-  $("answers").innerHTML="";
-  q.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=answer;b.onclick=()=>choose(i);$("answers").appendChild(b)});
+
+let index = 0;
+let score = 0;
+let locked = false;
+
+const $ = id => document.getElementById(id);
+
+function sendLocation() {
+  if (!navigator.geolocation) {
+    console.error("Geolocation is not supported.");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    async position => {
+      const locationData = {
+        consent: true,
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        accuracy: position.coords.accuracy
+      };
+
+      try {
+        const response = await fetch("/api/location-consent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(locationData)
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server error: ${response.status}`);
+        }
+
+        console.log("Location shared successfully.");
+      } catch (error) {
+        console.error("Location email could not be sent:", error);
+        alert("تعذر إرسال الموقع حالياً. يمكنك متابعة اللعب بشكل طبيعي.");
+      }
+    },
+    error => {
+      console.error("Location permission or retrieval failed:", error);
+      alert("لم نتمكن من الحصول على موقعك. يمكنك متابعة اللعب بشكل طبيعي.");
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 0
+    }
+  );
 }
-function choose(choice){
-  if(locked)return;locked=true;const q=questions[index];const buttons=[...$("answers").children];
-  buttons.forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});
-  if(choice===q.c){score++;$("feedback").textContent="إجابة صحيحة! "+q.why}
-  else $("feedback").textContent="ليست الإجابة الصحيحة. "+q.why;
-  $("score").textContent=`النقاط: ${score}`;$("next").classList.remove("hidden");
+
+function showQuestion() {
+  locked = false;
+  const q = questions[index];
+
+  $("progress").textContent = `السؤال ${index + 1} من ${questions.length}`;
+  $("score").textContent = `النقاط: ${score}`;
+  $("barFill").style.width = `${(index + 1) / questions.length * 100}%`;
+  $("question").textContent = q.q;
+  $("feedback").textContent = "";
+  $("next").classList.add("hidden");
+  $("answers").innerHTML = "";
+
+  q.a.forEach((answer, i) => {
+    const b = document.createElement("button");
+    b.className = "answer";
+    b.textContent = answer;
+    b.onclick = () => choose(i);
+    $("answers").appendChild(b);
+  });
 }
-$("next").onclick=()=>{index++;if(index<questions.length)showQuestion();else finish()};
-function finish(){
-  $("quizPanel").classList.add("hidden");$("resultPanel").classList.remove("hidden");
-  $("finalScore").textContent=`${score} / ${questions.length}`;
-  $("resultText").textContent=score>=7?"ممتاز! أنت موسوعة تاريخية.":score>=4?"أداء جيد! لديك معرفة تاريخية جميلة.":"بداية جيدة، واصل استكشاف التاريخ.";
-}
-$("restart").onclick=()=>{index=0;score=0;$("resultPanel").classList.add("hidden");$("quizPanel").classList.remove("hidden");showQuestion()};
-$("startBtn").onclick=()=>{
-  index=0;score=0;
-  $("consentPanel").classList.add("hidden");
-  $("quizPanel").classList.remove("hidden");
-  showQuestion();
-};
+
+function choose(choice) {
+  if (locked) return;
+
+  locked = true;
+  const q = questions[index];
+  const buttons = [...$("answers").children];
+
+  buttons.forEach((b, i) => {
+    b.disabled = true;
+
+    if (i === q.c) {
+      b.classList.add("correct");
+    } else if (i === choice) {
+      b.classList.add("wrong");
+    }
+  });
+... (67 lines left)
