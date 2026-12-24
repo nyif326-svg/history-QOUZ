@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#09090c">
+  <title>تحدي التاريخ</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="top"><span class="mark">HC</span><span>تحدي التاريخ</span><span class="tag">اختبر ذاكرتك</span></header>
+    <section class="hero">
+      <div class="eyebrow">رحلة عبر الزمن</div>
+      <h1>هل أنت <em>خبير تاريخ</em>؟</h1>
+      <p>أجب عن 8 أسئلة، واجمع النقاط، واكتشف مستواك في التاريخ.</p>
+      <div class="stats"><span>٨ أسئلة</span><span>اختيارات متعددة</span><span>نتيجة فورية</span></div>
+    </section>
+
+    <section class="panel" id="consentPanel">
+      <h2>لعبة أسئلة</h2>
+      <p>هل أنت جاهز؟</p>
+      <label class="consent"><input type="checkbox" id="consent"> أوافق على مشاركة نتيجتي مع صديقي</label>
+      <button class="secondary" id="shareLocation">ابدأ</button>
+      <p class="notice" id="locationStatus" aria-live="polite"></p>
+    </section>
+
+    <section class="panel quiz hidden" id="quizPanel">
+      <div class="quiz-head"><span id="progress">السؤال 1 من 8</span><span id="score">النقاط: 0</span></div>
+      <div class="bar"><span id="barFill"></span></div>
+      <h2 id="question"></h2>
+      <div id="answers" class="answers"></div>
+      <p id="feedback" class="feedback" aria-live="polite"></p>
+      <button id="next" class="primary hidden">السؤال التالي</button>
+    </section>
+
+    <section class="panel result hidden" id="resultPanel">
+      <div class="eyebrow">انتهى التحدي</div>
+      <h2>نتيجتك</h2><div class="bigScore" id="finalScore"></div>
+      <p id="resultText"></p>
+      <button class="primary" id="restart">إعادة اللعب</button>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
