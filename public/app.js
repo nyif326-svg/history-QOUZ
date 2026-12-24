@@ -98,4 +98,58 @@ function choose(choice) {
       b.classList.add("wrong");
     }
   });
-... (67 lines left)
+
+  $("feedback").textContent =
+    (choice === q.c ? "إجابة صحيحة! " : "إجابة خاطئة. ") + q.why;
+
+  if (choice === q.c) score++;
+  $("score").textContent = `النقاط: ${score}`;
+
+  $("next").textContent =
+    index === questions.length - 1 ? "عرض النتيجة" : "السؤال التالي";
+  $("next").classList.remove("hidden");
+}
+
+function showResult() {
+  $("quizPanel").classList.add("hidden");
+  $("resultPanel").classList.remove("hidden");
+  $("finalScore").textContent = `${score} / ${questions.length}`;
+
+  const ratio = score / questions.length;
+  let text;
+  if (ratio === 1) text = "ممتاز! أنت خبير تاريخ حقيقي.";
+  else if (ratio >= 0.75) text = "رائع! معلوماتك التاريخية قوية.";
+  else if (ratio >= 0.5) text = "جيد، وتحتاج مراجعة بسيطة.";
+  else text = "بداية جيدة، حاول مرة ثانية لتحسين نتيجتك.";
+  $("resultText").textContent = text;
+}
+
+$("next").onclick = () => {
+  if (index < questions.length - 1) {
+    index++;
+    showQuestion();
+  } else {
+    showResult();
+  }
+};
+
+$("startBtn").onclick = () => {
+  const wantsToShare = $("consent").checked;
+
+  index = 0;
+  score = 0;
+  $("consentPanel").classList.add("hidden");
+  $("quizPanel").classList.remove("hidden");
+  showQuestion();
+
+  // الموقع لا يُطلب إلا إذا حدّد اللاعب مربع الموافقة بنفسه
+  if (wantsToShare) sendLocation();
+};
+
+$("restart").onclick = () => {
+  index = 0;
+  score = 0;
+  $("resultPanel").classList.add("hidden");
+  $("quizPanel").classList.remove("hidden");
+  showQuestion();
+};
