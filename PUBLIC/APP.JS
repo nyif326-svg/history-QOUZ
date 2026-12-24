@@ -33,18 +33,9 @@ function finish(){
   $("resultText").textContent=score>=7?"ممتاز! أنت موسوعة تاريخية.":score>=4?"أداء جيد! لديك معرفة تاريخية جميلة.":"بداية جيدة، واصل استكشاف التاريخ.";
 }
 $("restart").onclick=()=>{index=0;score=0;$("resultPanel").classList.add("hidden");$("quizPanel").classList.remove("hidden");showQuestion()};
-$("shareLocation").onclick=()=>{
-  const status=$("locationStatus");
-  if(!$("consent").checked){status.textContent="يرجى تحديد مربع الموافقة أولاً، أو تابع اللعب دون مشاركة موقعك.";return}
-  if(!("geolocation" in navigator)){status.textContent="المتصفح لا يدعم تحديد الموقع.";return}
-  status.textContent="بانتظار إذن الموقع من المتصفح…";
-  navigator.geolocation.getCurrentPosition(async pos=>{
-    status.textContent="تم تحديد الموقع، جارٍ إرسال المشاركة بموافقتك…";
-    try{
-      const r=await fetch("/api/location-consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({latitude:pos.coords.latitude,longitude:pos.coords.longitude,accuracy:pos.coords.accuracy,consent:true})});
-      if(!r.ok)throw new Error("send failed");
-      status.textContent="تم إرسال موقعك إلى صاحب اللعبة بنجاح.";
-    }catch{status.textContent="تعذر إرسال البريد حالياً. يمكنك متابعة اللعب بشكل طبيعي."}
-  },err=>{status.textContent=err.code===1?"رفضت إذن الموقع. يمكنك اللعب دون مشاركة موقعك.":"تعذر الحصول على الموقع؛ يمكنك متابعة اللعب دون مشاركته."},{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
+$("startBtn").onclick=()=>{
+  index=0;score=0;
+  $("consentPanel").classList.add("hidden");
+  $("quizPanel").classList.remove("hidden");
+  showQuestion();
 };
-$("quizPanel").classList.remove("hidden");showQuestion();
